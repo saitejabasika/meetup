@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Prelude//Sample meeting//EN
+BEGIN:VEVENT
+UID:northstar-check-in@prelude.example
+DTSTAMP:20261217T020000Z
+DTSTART:20261221T043000Z
+DTEND:20261221T050000Z
+SUMMARY:Northstar launch check-in
+ATTENDEE;CN=Mira Patel:mailto:mira@example.org
+END:VEVENT
+END:VCALENDAR
