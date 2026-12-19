@@ -15,7 +15,7 @@ import { api, time, shortDay } from "./lib";
 export const delivery = {
   saved: "In Hindsight",
   pending: "Sync pending",
-  local: "Local only",
+  local: "Workspace only",
   forgotten: "Excluded",
   none: "Scheduled",
 };
@@ -216,7 +216,7 @@ export function MemorySync({ ctx, person }) {
           <>
             <p>
               {count} approved meeting{count === 1 ? "" : "s"} for {person.name}{" "}
-              stored locally.
+              saved in this workspace.
               {!ctx.health.hindsight
                 ? " Configure Hindsight to sync."
                 : !ctx.live

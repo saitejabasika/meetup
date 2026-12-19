@@ -1,12 +1,13 @@
 """Synthetic examples, dated relative to the first launch. No network activity."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from . import runtime
 from .db import record, uid
 
 
 def seed(db):
-    today = date.today()
+    today = runtime.today()
 
     def day(delta):
         return (today + timedelta(days=delta)).isoformat()

@@ -1,19 +1,26 @@
-"""One local worker. SQLite confirms state. Hindsight selects contextual evidence."""
+"""The workspace confirms state. Hindsight selects contextual evidence."""
 
 import json
 import threading
-from datetime import date
 
 from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
-from . import hindsight
+from . import hindsight, runtime
 from .ai import Unavailable
 from .db import database, many, meeting, one, record
 from .models import Confirmation, Model
 
 router = APIRouter()
 _delivery = threading.Lock()
+
+
+def delivery_lock():
+    if runtime.hosted():
+        from . import postgres
+
+        return postgres.delivery_lock()
+    return _delivery
 
 
 def document(row):
@@ -39,14 +46,14 @@ def document(row):
 
 def sync(cid, mid=None):
     if not hindsight.enabled():
-        raise Unavailable("No Hindsight key. Notes remain local.")
-    with _delivery:
+        raise Unavailable("No Hindsight key. Notes remain in the workspace.")
+    with delivery_lock():
         with database() as db:
             bank = one(db, "select bank from contacts where id=?", cid)["bank"]
             rows = many(
                 db,
                 """select m.*,c.name from meetings m join contacts c on m.contact_id=c.id
-                 where contact_id=? and delivery in ('local','pending') and (? is null or m.id=?)
+                 where contact_id=? and delivery in ('local','pending') and (cast(? as text) is null or m.id=?)
                  order by starts limit 10""",
                 cid,
                 mid,
@@ -66,9 +73,8 @@ def sync(cid, mid=None):
 @router.post("/meetings/{mid}/confirm")
 def confirm(mid: str, body: Confirmation):
     with database() as db:
-        db.execute("begin immediate")
-        row = meeting(db, mid)
-        if row["starts"][:10] > date.today().isoformat():
+        row = meeting(db, mid, lock=True)
+        if row["starts"][:10] > runtime.today().isoformat():
             raise HTTPException(409, "Add notes after the meeting date arrives.")
         record(
             db, mid, body.notes, body.facts.model_dump(), "pending" if body.remember else "local"
@@ -109,7 +115,7 @@ def ledger(cid: str):
 
 @router.delete("/contacts/{cid}/memory/{mid}")
 def forget(cid: str, mid: str):
-    with _delivery:
+    with delivery_lock():
         with database() as db:
             m = meeting(db, mid)
             if m["contact_id"] != cid or not m["notes"]:

@@ -3,12 +3,11 @@
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 from time import perf_counter
 
 from fastapi import APIRouter, HTTPException
 
-from . import ai, memory, practice
+from . import ai, memory, practice, runtime
 from .db import database, many, meeting
 from .models import Draft, Prep
 
@@ -85,7 +84,7 @@ def change(docs):
 def prompt_for(m, style, docs, tasks):
     return {
         "meeting": {k: m[k] for k in ("title", "objective", "name", "starts")},
-        "today": date.today().isoformat(),
+        "today": runtime.today().isoformat(),
         "style": style,
         "history_newest_first": [
             {

@@ -1,11 +1,10 @@
 """The intake boundary preserves originals and only persists reviewed assertions."""
 
 import json
-from datetime import date
 
 from fastapi import APIRouter, HTTPException
 
-from . import ai
+from . import ai, runtime
 from .db import database, default_style, many, meeting, one, uid
 from .models import Event, Notes, Person, Style, TaskChange
 
@@ -32,7 +31,7 @@ def workspace():
             ),
             "style": default_style(db),
             "choices": one(db, "select count(*) n from choices")["n"],
-            "today": date.today().isoformat(),
+            "today": runtime.today().isoformat(),
         }
 
 

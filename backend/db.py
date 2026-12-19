@@ -1,4 +1,4 @@
-"""SQLite is the source of truth. Provider results only identify eligible evidence."""
+"""Confirmed records live in SQLite on desktop or in Postgres when hosted."""
 
 import json
 import os
@@ -9,6 +9,8 @@ from uuid import uuid4
 
 from dotenv import load_dotenv
 from fastapi import HTTPException
+
+from . import runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -46,6 +48,12 @@ def uid():
 
 @contextmanager
 def database():
+    if runtime.hosted():
+        from . import postgres
+
+        with postgres.database() as db:
+            yield db
+        return
     db = sqlite3.connect(DB, timeout=5)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
@@ -57,6 +65,9 @@ def database():
 
 
 def init():
+    if runtime.hosted():
+        # The first authenticated workspace operation initializes Postgres.
+        return
     DB.parent.mkdir(exist_ok=True, parents=True)
     with database() as db:
         db.executescript(SCHEMA)
@@ -80,11 +91,14 @@ def many(db, query, *args):
     return [dict(r) for r in db.execute(query, args)]
 
 
-def meeting(db, mid):
+def meeting(db, mid, *, lock=False):
+    if lock and not runtime.hosted():
+        db.execute("begin immediate")
     return one(
         db,
         """select m.*, c.name,c.company,c.role,c.bank from meetings m
-    join contacts c on c.id=m.contact_id where m.id=?""",
+    join contacts c on c.id=m.contact_id where m.id=?"""
+        + (" FOR UPDATE OF m" if lock and runtime.hosted() else ""),
         mid,
     )
 
@@ -107,6 +121,6 @@ def record(db, mid, notes, facts, delivery="local"):
 
 def default_style(db):
     # Most frequent style in the five most recent choices wins. Use recency for ties.
-    row = db.execute("""select style from (select id,style from choices order by id desc limit 5)
+    row = db.execute("""select style from (select id,style from choices order by id desc limit 5) as recent
         group by style order by count(*) desc,max(id) desc limit 1""").fetchone()
-    return row[0] if row else "Concise"
+    return row["style"] if row else "Concise"

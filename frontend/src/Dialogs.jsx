@@ -269,8 +269,14 @@ function Settings({ ctx }) {
       <p className="explain">
         {live
           ? "Hindsight recalls history from the selected contact’s bank. Groq can use verified matches and meeting details to draft an agenda."
-          : "Local rehearsal reads approved local meeting records and builds a rules-based outline without AI. Cloud service keys stay on the server."}
+          : "Rehearsal uses approved workspace records and a rules-based outline without calling Hindsight or Groq."}
       </p>
+      {ctx.health.hosted && (
+        <p className="explain">
+          This hosted workspace saves notes and tasks in PostgreSQL, even in
+          rehearsal mode. Anyone with the workspace password can see them.
+        </p>
+      )}
       <h3>Preferred format · {reset ? "Concise" : ctx.data.style}</h3>
       <p className="explain">
         Prelude learns the most selected format from your last five style

@@ -1,4 +1,5 @@
 -r requirements.txt
+psycopg[binary]==3.3.10
 pytest==9.2.0
 httpx2==2.18.1
 ruff

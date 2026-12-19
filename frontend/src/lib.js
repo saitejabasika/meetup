@@ -11,7 +11,7 @@ export async function api(path, body, method, signal) {
   if (!res.ok || !data)
     throw new Error(
       data?.detail ||
-        "Cannot reach Prelude. Check that the local API is running.",
+        "Cannot reach Prelude. Check the connection and try again.",
     );
   return data;
 }

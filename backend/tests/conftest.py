@@ -11,7 +11,15 @@ from backend.app import app
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB", tmp_path / "workspace.sqlite")
-    for name in ("GROQ_API_KEY", "HINDSIGHT_API_KEY", "HINDSIGHT_URL"):
+    for name in (
+        "GROQ_API_KEY",
+        "HINDSIGHT_API_KEY",
+        "HINDSIGHT_URL",
+        "DATABASE_URL",
+        "VERCEL",
+        "PRELUDE_HOSTED",
+        "PRELUDE_PASSWORD",
+    ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("PRELUDE_SEED", "1")
 

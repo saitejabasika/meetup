@@ -154,10 +154,10 @@ export default function Notes({ ctx, event }) {
         ctx.select(event.id, "Notes");
         ctx.notice(
           r.warning
-            ? "Saved locally. " + r.warning
+            ? "Saved in this workspace. " + r.warning
             : r.delivery === "saved"
               ? "Confirmed and retained in Hindsight."
-              : "Confirmed and saved locally.",
+              : "Confirmed and saved in this workspace.",
         );
       }
     } catch (e) {
@@ -278,8 +278,10 @@ export default function Notes({ ctx, event }) {
               </label>
             ) : (
               <p className="explain">
-                Saved on this device. You can sync approved notes later in
-                History.
+                {ctx.health.hosted
+                  ? "Notes will be saved in this hosted workspace."
+                  : "Notes will be saved on this device."}{" "}
+                You can sync approved notes later in History.
               </p>
             )}
             <small>
@@ -310,7 +312,11 @@ export default function Notes({ ctx, event }) {
             ) : facts ? (
               <>
                 <Check size={17} />
-                {remember ? "Confirm & remember" : "Confirm locally"}
+                {remember
+                  ? "Confirm & remember"
+                  : ctx.health.hosted
+                    ? "Save to workspace"
+                    : "Confirm locally"}
               </>
             ) : (
               <>

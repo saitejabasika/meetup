@@ -98,7 +98,11 @@ function Sidebar({ ctx }) {
       <div className="railEnd">
         <button className="storage" onClick={() => open("settings")}>
           <Database size={17} />
-          {ctx.live ? "Hindsight" : "Local memory"}
+          {ctx.live
+            ? "Hindsight"
+            : ctx.health.hosted
+              ? "Hosted history"
+              : "Local memory"}
           <i className={"dot " + (ctx.live ? "online" : "")} />
         </button>
         <button
