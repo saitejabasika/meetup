@@ -17,8 +17,8 @@ If Chrome is unavailable, run `npx playwright install chromium` inside frontend,
 
 | Check | Observed locally |
 | --- | --- |
-| Backend | 53 tests run without Postgres. One additional integration test passed on temporary PostgreSQL 17. The cases cover API behavior, confirmation, duplicates, scope, retry, deletion, comparison, provider errors, style persistence, calendar parsing, practice, hosted settings and access |
-| Frontend | 16 Playwright tests passed with installed Chrome. Compare, inspect, update, reopen, notes, calendar import, practice, edit, draft recap, next meeting, exclusion, copy payload, print, navigation, filters, older promises, custom meeting consent and explicit offline recovery |
+| Backend | 63 tests without Postgres plus one integration test on temporary PostgreSQL 17. The suite includes guest access, isolation, source validation, separate credentials, concurrent requests, provider failures and cache reuse |
+| Frontend | 18 Playwright tests passed with Chrome. They cover the desktop workflows plus the guest comparison, task isolation, reset, mobile reflection and source inspection |
 | Viewports | 320, 390, 768, 1024 and 1440 CSS pixels, including note review and horizontal overflow checks |
 | Build | Local Vite production build and Ruff checks passed. An extracted source archive installed in a path containing spaces and served the workspace without keys |
 
@@ -26,13 +26,21 @@ The API suite uses an isolated database for every test and disables outgoing pro
 
 ## Hosted checks
 
-Set `PRELUDE_TEST_DATABASE_URL` only to a new disposable PostgreSQL database on loopback. Install the dev dependencies above and rerun pytest. The extra case requires a database without a `prelude` schema. It creates fictional records and leaves them in that test database. It refuses an existing schema and checks initialization, locking, memory comparison, transaction rollback, task completion, forgetting and persistence after another initialization. Omit the variable for the usual 53 tests.
+Set `PRELUDE_TEST_DATABASE_URL` only to a new disposable PostgreSQL database on loopback. Install the dev dependencies above and rerun pytest. The extra case requires a database without a `prelude` schema. It creates fictional records and leaves them in that test database. It refuses an existing schema and checks initialization, locking, memory comparison, transaction rollback, task completion, forgetting, guest cache isolation and persistence after another initialization. Omit the variable for the usual 63 tests.
 
 The deployment candidate passed a local Vercel production build and a Linux Python 3.12 check of its packaged FastAPI entry point, frontend assets, sign-in challenge and unavailable-database response. A separate Chrome run over local HTTPS with PostgreSQL verified sign-in, comparison, completion, reload, the hosted storage notice and phone layout. This run used rules-based rehearsal. No hosted URL or production credentials were involved.
 
+## Public guest checks
+
+1. Open the [demo](https://prelude-meeting-prep.vercel.app/demo) in a fresh private window. Expect a fictional Northstar review, no password prompt and a Hindsight recall status. Live and cached results carry the retrieval time. A sample label means the connected check has not passed.
+2. Open **Compare**. Check that both writers say Groq. Memory off should have zero sources and zero follow-ups. Memory on should have three source meetings and two open promises on a complete retrieval.
+3. Select **Inspect recall → Pilot scope review**. Find the original replacement of the 50-store proposal with a 20-store pilot. Return to **Brief** and choose **Why did the pilot change?**. Inspect the cited source about training capacity.
+4. Mark the revised terms complete. The count should drop to one and the local outline should change. A second tab should still have two open promises. Choose **Reset demo**. Switch memory off to check the objective-only brief.
+5. A signed-out visit to `/workspace` should ask for credentials. The public page should call only `/api/v1/guest/recall` and `/api/v1/guest/reflect`. Confirm the operator's workspace still has its original records.
+
 ## Production verification
 
-On 19 December 2026 the [private Vercel deployment](https://prelude-meeting-prep.vercel.app/?meeting=review) ran [release 7091b39](https://github.com/saitejabasika/meetup/commit/7091b39f090b0d6565e6c8f6972dce20d4541d87) with a dedicated Neon database. The root page and workspace API both returned 401 before login. After login the database supplied three fictional contacts and nine meetings.
+The following checks describe the original private [release 7091b39](https://github.com/saitejabasika/meetup/commit/7091b39f090b0d6565e6c8f6972dce20d4541d87) with a dedicated Neon database on 19 December 2026. That release required a password at the root. The [private workspace](https://prelude-meeting-prep.vercel.app/workspace?meeting=review) now lives at `/workspace`. After login the database supplied three fictional contacts and nine meetings.
 
 | Connected check | Observed |
 | --- | --- |

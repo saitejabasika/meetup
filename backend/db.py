@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS runs (
  id INTEGER PRIMARY KEY, meeting_id TEXT NOT NULL REFERENCES meetings(id),
  created TEXT DEFAULT CURRENT_TIMESTAMP, mode TEXT, provider TEXT, elapsed_ms INTEGER, source_count INTEGER
 );
+CREATE TABLE IF NOT EXISTS guest_cache (
+ slot TEXT PRIMARY KEY, payload TEXT, fetched INTEGER NOT NULL DEFAULT 0,
+ retry_after INTEGER NOT NULL DEFAULT 0
+);
 """
 
 

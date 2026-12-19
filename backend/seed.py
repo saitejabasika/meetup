@@ -6,8 +6,8 @@ from . import runtime
 from .db import record, uid
 
 
-def seed(db):
-    today = runtime.today()
+def seed(db, *, today=None):
+    today = today or runtime.today()
 
     def day(delta):
         return (today + timedelta(days=delta)).isoformat()

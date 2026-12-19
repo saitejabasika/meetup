@@ -43,7 +43,7 @@ import {
   Empty,
 } from "./ui";
 
-function Change({ items, ctx }) {
+export function Change({ items, ctx }) {
   if (!items.length) return null;
   return (
     <section className="changes">
@@ -218,7 +218,7 @@ function Brief({ ctx, b, retry, history }) {
     </>
   );
 }
-function Compare({ pair, ctx, retry }) {
+export function Compare({ pair, ctx, retry }) {
   return (
     <div className="compare">
       <div className="compareTitle">
@@ -229,11 +229,13 @@ function Compare({ pair, ctx, retry }) {
             meeting history.
           </p>
         </div>
-        <IconButton
-          icon={RefreshCw}
-          label="Run comparison again"
-          onClick={retry}
-        />
+        {retry && (
+          <IconButton
+            icon={RefreshCw}
+            label="Run comparison again"
+            onClick={retry}
+          />
+        )}
       </div>
       {(pair.off.warning || pair.on.warning) && (
         <ErrorBox
@@ -247,7 +249,9 @@ function Compare({ pair, ctx, retry }) {
             <div className="cap">
               <h2>Memory {b.mode}</h2>
               <small>
-                {b.writer} · {(b.elapsed_ms / 1000).toFixed(2)}s
+                {b.writer}
+                {b.elapsed_ms != null &&
+                  " · " + (b.elapsed_ms / 1000).toFixed(2) + "s"}
               </small>
             </div>
             <div className="evidenceLine">
@@ -280,7 +284,10 @@ function Compare({ pair, ctx, retry }) {
             ))}
             {b.sources.length > 0 && (
               <button className="link" onClick={() => ctx.open("evidence", b)}>
-                Inspect recall <ArrowRight size={16} />
+                {ctx.guest && !b.recalled
+                  ? "Inspect sources"
+                  : "Inspect recall"}{" "}
+                <ArrowRight size={16} />
               </button>
             )}
           </section>

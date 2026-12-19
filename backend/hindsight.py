@@ -11,15 +11,18 @@ def enabled():
     return bool(os.getenv("HINDSIGHT_API_KEY"))
 
 
-def call(bank, path, body=None, method="POST"):
-    if not enabled():
+def call(bank, path, body=None, method="POST", *, api_key=None):
+    key = api_key or os.getenv("HINDSIGHT_API_KEY")
+    if not key:
         raise Unavailable("Hindsight is not configured.")
-    url = os.environ.get("HINDSIGHT_URL", "https://api.hindsight.ai").rstrip("/")
+    url = "https://api.hindsight.ai"
+    if not api_key:
+        url = os.environ.get("HINDSIGHT_URL", url).rstrip("/")
     try:
         r = httpx.request(
             method,
             f"{url}/v1/default/banks/{bank}{path}",
-            headers={"Authorization": "Bearer " + os.environ["HINDSIGHT_API_KEY"]},
+            headers={"Authorization": "Bearer " + key},
             json=body,
             timeout=55,
         )
@@ -35,24 +38,25 @@ def call(bank, path, body=None, method="POST"):
         raise Unavailable("No usable response from Hindsight. Please retry.") from exc
 
 
-def retain(bank, items):
-    response = call(bank, "/memories", {"async": False, "items": items})
+def retain(bank, items, *, api_key=None):
+    response = call(bank, "/memories", {"async": False, "items": items}, api_key=api_key)
     if response.get("success") is not True:
         raise Unavailable("Hindsight did not confirm retention. Retry from History.")
 
 
-def recall(bank, query):
+def recall(bank, query, *, api_key=None):
     data = call(
         bank,
         "/memories/recall",
         {"query": query, "types": ["world", "experience"], "budget": "mid", "max_tokens": 2000},
+        api_key=api_key,
     )
     if not isinstance(data.get("results"), list):
         raise Unavailable("Hindsight recall had no result list.")
     return data["results"]
 
 
-def reflect(bank, question):
+def reflect(bank, question, *, api_key=None):
     data = call(
         bank,
         "/reflect",
@@ -63,6 +67,7 @@ def reflect(bank, question):
             "include": {"facts": {}},
             "budget": "low",
         },
+        api_key=api_key,
     )
     basis = data.get("based_on") or {}
     if not isinstance(basis, dict) or basis.get("directives") or basis.get("mental_models"):

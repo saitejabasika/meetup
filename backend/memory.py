@@ -148,6 +148,13 @@ def grounded(rows, hits):
     return [{**r, "match": matched[r["id"]]} for r in rows if r["id"] in matched][:8]
 
 
+def recall_query(m):
+    return (
+        f"Prepare for {m['title']} with {m['name']}. {m['objective']} "
+        "What past decisions, changes, delivery promises, deadlines, open questions and communication preferences matter?"
+    )
+
+
 def evidence(m, live):
     if live and not hindsight.enabled():
         raise Unavailable("Hindsight is not configured. Select local rehearsal.")
@@ -155,11 +162,7 @@ def evidence(m, live):
         rows = eligible(db, m["contact_id"], m["starts"], live)
     if not rows or not live:
         return rows[:8], False
-    query = (
-        f"Prepare for {m['title']} with {m['name']}. {m['objective']} "
-        "What past decisions, changes, delivery promises, deadlines, open questions and communication preferences matter?"
-    )
-    hits = hindsight.recall(m["bank"], query)
+    hits = hindsight.recall(m["bank"], recall_query(m))
     with database() as db:
         rows = eligible(db, m["contact_id"], m["starts"], True)
     return grounded(rows, hits), True

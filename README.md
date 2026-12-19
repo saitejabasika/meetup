@@ -4,11 +4,17 @@
 
 Northstar first proposed 50 stores. Training could support only 20. Mira is waiting for revised data terms, and you promised them two days ago. Open the rollout review to see what changed, inspect the evidence and decide how to start the call.
 
-React and FastAPI share one URL. SQLite stores the desktop workspace. A private Vercel deployment uses PostgreSQL. Hindsight retrieves prior interactions by contact and Groq can extract reviewable facts and draft the agenda. All examples are fictional.
+React and FastAPI share one URL. SQLite stores the desktop workspace. Vercel uses PostgreSQL. Hindsight retrieves prior interactions by contact and Groq can extract reviewable facts and draft the agenda. All examples are fictional.
 
-[Private live demo](https://prelude-meeting-prep.vercel.app/?meeting=review) · [Run locally](#run-locally) · [Deploy to Vercel](docs/vercel.md) · [Demo walkthrough](docs/verification.md) · [Memory design](docs/architecture.md)
+[Try the public demo](https://prelude-meeting-prep.vercel.app/demo) · [Run locally](#run-locally) · [Deploy to Vercel](docs/vercel.md) · [Demo walkthrough](docs/verification.md) · [Memory design](docs/architecture.md)
 
-The live demo requires the operator's password. For an independent review, run the fictional examples locally without credentials. Connect your own Hindsight account for real recall.
+## Try it without signing in
+
+1. Open the [Northstar guest review](https://prelude-meeting-prep.vercel.app/demo). Choose **Compare**. Both briefs use the same objective. With memory off, the writer receives no meeting history. With memory on, look for three source meetings and two open follow-ups.
+2. Choose **Inspect recall → Pilot scope review** to see the original 20-store decision. Return to **Brief → Why did the pilot change?** for Hindsight Reflect and its supporting meetings.
+3. Check off **Send revised data terms**. Watch the agenda change. **Reset demo** restores both promises. Those changes stay in your tab.
+
+Visitors can try the fixed example without an account or API keys. The page labels cached provider results and local outlines. The [private workspace](https://prelude-meeting-prep.vercel.app/workspace) is for the operator. To prepare your own meetings, follow the local instructions below.
 
 ![The same rollout review with zero past meetings on the left and three Hindsight sources plus two commitments on the right](docs/screenshots/03-compare.png)
 
@@ -26,7 +32,7 @@ On Windows, extract the entire folder and double-click **Start Prelude.cmd**. It
 python launch.py
 ```
 
-Open [Northstar rollout review](http://127.0.0.1:4310/?meeting=review). Stop the server with Ctrl+C. Use `python launch.py --no-open` to skip opening a tab, or `python launch.py --setup` to reinstall and rebuild after dependency changes.
+Open [Northstar rollout review](http://127.0.0.1:4310/?meeting=review). A separate [guest rehearsal](http://127.0.0.1:4310/demo) works offline with sample notes. See [guest setup](docs/vercel.md#publish-the-fictional-guest-example) to connect it. Stop the server with Ctrl+C. Use `python launch.py --no-open` to skip opening a tab, or `python launch.py --setup` to reinstall and rebuild after dependency changes.
 
 ### Connect Hindsight for the live demo
 
@@ -51,7 +57,7 @@ Open [Northstar rollout review](http://127.0.0.1:4310/?meeting=review). Stop the
 
 ## Data boundaries
 
-Keep the desktop launcher on `127.0.0.1`. It has no login. Hosted access uses one password over HTTPS. Anyone with access to the workspace can read and change all meeting records and use the configured services. Use synthetic material for demonstrations. Keep the database, credentials and cloud accounts private.
+Keep the desktop launcher on `127.0.0.1`. It has no login. Hosted access to `/workspace` uses one password over HTTPS. Anyone with that password can read and change all meeting records and use the configured services. Guests have access only to a fixed Northstar example in its own bank. Keep the database, credentials and cloud accounts private.
 
 The workspace database stores originals. Selecting analysis sends notes to Groq. Hindsight receives the title, contact name, date, summary, approved decisions, questions, preferences and promises. Approved text can itself contain sensitive excerpts. Connected preparation sends meeting details and eligible context to Groq when configured. The memory inspector sends the question to Hindsight. **Forget this memory** requests removal of the retained document and excludes the meeting and its tasks from later briefs. It preserves the original historical record.
 

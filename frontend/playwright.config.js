@@ -41,6 +41,8 @@ export default defineConfig({
       PRELUDE_SEED: "1",
       HINDSIGHT_API_KEY: "",
       GROQ_API_KEY: "",
+      GUEST_HINDSIGHT_API_KEY: "",
+      GUEST_GROQ_API_KEY: "",
     },
   },
 });

@@ -19,8 +19,8 @@ def configured():
     return bool(os.getenv("GROQ_API_KEY"))
 
 
-def generate(schema, instruction, data):
-    key = os.getenv("GROQ_API_KEY")
+def generate(schema, instruction, data, *, api_key=None):
+    key = api_key or os.getenv("GROQ_API_KEY")
     if not key:
         raise Unavailable("Groq is not configured.")
     payload = {

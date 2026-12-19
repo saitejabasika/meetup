@@ -12,9 +12,17 @@ Browser on loopback or private HTTPS
   Follow-ups -> task status change -> regenerated brief
 ```
 
-All HTTP calls from React go to FastAPI on the same origin. Python reads provider configuration from the environment or an ignored desktop .env file. The browser receives the whole workspace including original notes. Provider credentials stay on the server. The app supports one trusted operator.
+All HTTP calls from React go to FastAPI on the same origin. Python reads provider configuration from the environment or an ignored desktop .env file. The private workspace sends its records to one trusted operator's browser. Provider credentials stay on the server.
 
-On Vercel, [runtime.py](../backend/runtime.py) selects exact allowed hosts and a shared password. [postgres.py](../backend/postgres.py) opens short transactions with a transaction-local schema path. The first authenticated database operation on each cold instance takes a Postgres advisory lock for idempotent setup. A separate transaction lock serializes memory delivery and removal across workers. The pending record commits before the external call. The desktop version uses one process and a Python lock. See [hosting constraints](vercel.md).
+On Vercel, [runtime.py](../backend/runtime.py) selects exact allowed hosts and a workspace password. [postgres.py](../backend/postgres.py) opens short transactions with a transaction-local schema path. The first database operation on each cold instance takes a Postgres advisory lock for idempotent setup. A separate transaction lock serializes memory delivery and removal across workers. The pending record commits before the external call. The desktop version uses one process and a Python lock. See [hosting constraints](vercel.md).
+
+## Public guest flow
+
+- Hosted `/` redirects to `/demo`. The public page loads the interface assets and two same-origin actions. Both reject query parameters and request bodies. The rest of the API, the schema, publishing and the workspace require operator authentication on Vercel.
+- [guest.py](../backend/guest.py) recreates the same three Northstar examples in memory using the publication date. It never selects records from the private meeting, contact or task tables. The operator publishes those examples once to a dedicated Hindsight bank using the guest key.
+- Recall selects known document IDs. Each title, decision, quote and promise comes from the corresponding fixture. Groq receives two prompts with the same objective. The history-free prompt has zero records and actions. A change in the matched IDs invalidates the displayed model drafts. Incomplete pairs use local outlines on both sides.
+- Reflect answers a single question. Every supporting memory must map to one of those examples. The server rejects unsupported sources and hides raw provider errors. Checking off promises changes React state only and rebuilds the outline locally.
+- The database stores four guest cache entries for the fixture, recall, reflection and paired agendas. An atomic update reserves each refresh across instances before a provider call. A failed request has a two-minute cooldown. Results are marked live, cached, stale or unavailable. The [operator guide](vercel.md#publish-the-fictional-guest-example) lists expiration times.
 
 ## What the services do
 
@@ -60,6 +68,8 @@ All routes use `/api/v1`. The OpenAPI schema is available at `/openapi.json`. Th
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| POST | `/guest/publish` | Operator only on Vercel. Retain the fictional examples once |
+| POST | `/guest/recall`, `/guest/reflect` | Fixed public review and evidence-based explanation. No visitor inputs |
 | GET | `/health`, `/workspace` | Configuration flags, local contacts, meetings, tasks and format |
 | POST | `/calendar/preview` | Parse iCalendar text locally, return timed event candidates and a skipped count without saving the file |
 | POST | `/contacts`, `/meetings` | Create a person or scheduled meeting |

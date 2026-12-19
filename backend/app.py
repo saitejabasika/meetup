@@ -4,11 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import ai, briefing, calendar_import, db, hindsight, intake, memory, runtime
+from . import ai, briefing, calendar_import, db, guest, hindsight, intake, memory, runtime
 
 
 @asynccontextmanager
@@ -24,7 +24,7 @@ web = db.ROOT / "frontend" / "dist"
 @app.middleware("http")
 async def workspace_request(request: Request, call_next):
     hosted = runtime.hosted()
-    if hosted:
+    if hosted and not guest.public_request(request):
         if not runtime.password_ready():
             return JSONResponse(
                 {"detail": "Configure PRELUDE_PASSWORD before opening this workspace."},
@@ -49,6 +49,8 @@ async def workspace_request(request: Request, call_next):
         return JSONResponse({"detail": "Invalid request length."}, status_code=400)
     if int(length) > 240000:
         return JSONResponse({"detail": "Shorten the meeting notes."}, status_code=413)
+    if request.url.path in guest.PUBLIC_ACTIONS and (request.query_params or await request.body()):
+        return JSONResponse({"detail": "Guest actions take no input."}, status_code=400)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -84,12 +86,20 @@ def health():
     return info
 
 
-for r in [intake.router, memory.router, briefing.router, calendar_import.router]:
+for r in [intake.router, memory.router, briefing.router, calendar_import.router, guest.router]:
     app.include_router(r, prefix="/api/v1")
 
 
 @app.get("/")
 def home():
+    if runtime.hosted():
+        return RedirectResponse("/demo", status_code=307)
+    return interface()
+
+
+@app.get("/workspace")
+@app.get("/demo")
+def interface():
     if not (web / "index.html").is_file():
         return JSONResponse(
             {"detail": "Build the Prelude frontend before opening the app."}, status_code=503

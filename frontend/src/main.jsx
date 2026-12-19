@@ -361,6 +361,11 @@ const root = createRoot(document.getElementById("root"));
 async function start() {
   root.render(<Loading>Opening Prelude…</Loading>);
   try {
+    if (window.location.pathname === "/demo") {
+      const { default: Guest } = await import("./Guest");
+      root.render(<Guest />);
+      return;
+    }
     const [workspace, services] = await snapshot();
     root.render(<App workspace={workspace} services={services} />);
   } catch (e) {

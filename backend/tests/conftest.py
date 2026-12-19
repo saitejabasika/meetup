@@ -13,6 +13,8 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB", tmp_path / "workspace.sqlite")
     for name in (
         "GROQ_API_KEY",
+        "GUEST_GROQ_API_KEY",
+        "GUEST_HINDSIGHT_API_KEY",
         "HINDSIGHT_API_KEY",
         "HINDSIGHT_URL",
         "DATABASE_URL",

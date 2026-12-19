@@ -2,7 +2,9 @@
 
 Single-user meeting preparation for recurring reviews. The delivery check is a live, source-backed comparison after a missed commitment, followed by a new brief after completion.
 
-## Private deployment
+## Public demo and private workspace
+
+The [guest demo](https://prelude-meeting-prep.vercel.app/demo) uses three fixed Northstar records. Visitors can compare briefs, inspect evidence, request one grounded reflection and try changing follow-ups in the current tab. The operator publishes the records once into a separate bank. Guest provider keys are independent of private keys. See [setup and cache behavior](docs/vercel.md#publish-the-fictional-guest-example).
 
 The Vercel build serves React and FastAPI together. A password protects one workspace, Postgres preserves commitments across instances and the desktop launcher still uses SQLite. Local checks passed with a disposable Postgres database. A separate [production check](docs/verification.md#production-verification) verified Hindsight and Groq with synthetic meetings. See [Vercel setup and recovery](docs/vercel.md).
 

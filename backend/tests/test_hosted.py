@@ -67,7 +67,7 @@ def test_no_shared_workspace_without_configuration(private, monkeypatch, passwor
 
 
 def test_auth_required_for_page_and_data(private):
-    for url in ("https://testserver/", "workspace", "health", "meetings/review"):
+    for url in ("https://testserver/workspace", "workspace", "health", "meetings/review"):
         res = private.get(url, auth=None)
         assert res.status_code == 401
         assert res.headers["www-authenticate"].startswith("Basic")
@@ -141,5 +141,12 @@ def test_postgres_workflow(private, monkeypatch):
     assert private.get("meetings/review").json()["notes"] == notes
     assert sum(t["status"] == "completed" for t in workspace["tasks"]) == 2
     assert private.delete("contacts/mira/memory/legal").is_success
+    assert private.get("meetings/legal").json()["delivery"] == "forgotten"
+    monkeypatch.setenv("GUEST_HINDSIGHT_API_KEY", "guest-test-only")
+    assert private.post("guest/publish").json()["retained"] == 3
+    sample = private.post("guest/recall", auth=None).json()
+    assert sample["status"] == "live" and len(sample["tasks"]) == 2
+    postgres.initialize.cache_clear()
+    assert private.post("guest/recall", auth=None).json()["status"] == "cached"
     assert private.get("meetings/legal").json()["delivery"] == "forgotten"
     postgres.initialize.cache_clear()

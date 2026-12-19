@@ -37,4 +37,4 @@ The first implementation used separate local branches for foundation, intake, me
 
 ## Scope limits
 
-One operator, one primary contact per meeting and text notes in local time. Scheduling supports manual entry and .ics previews. The original desktop build uses SQLite. The [Vercel option](vercel.md) adds private single-operator access and Postgres. Continuous calendar synchronization, recording, transcription, email delivery, individual accounts and multi-user workspaces are outside this MVP. The rules for style and decision changes are deliberately small enough to explain and test.
+One operator, one primary contact per meeting and text notes in local time. Scheduling supports manual entry and .ics previews. The desktop build uses SQLite. The [Vercel option](vercel.md) adds Postgres, private single-operator access and a public, fixed Northstar example for judges. Each guest can complete and reset demo tasks in that tab. Continuous calendar synchronization, recording, transcription, email delivery, individual accounts and multi-user workspaces are outside this MVP. The rules for style and decision changes are deliberately small enough to explain and test.

@@ -1,6 +1,6 @@
 # Run Prelude on Vercel
 
-Prelude serves the React build and FastAPI from one origin. One operator signs in with a workspace password. That operator can read every note, edit commitments and use connected provider quotas. Use synthetic records for a judging demonstration. Never share the workspace password in posts, the repository or a form.
+Prelude serves the React build and FastAPI from one origin. Share the root URL or `/demo` with judges and developers. The public page shows only a fixed, fictional Northstar review. One operator signs in at `/workspace` and can read every private note, edit commitments and use the private provider accounts. Keep the workspace password out of posts, the repository and submission forms.
 
 ## Before importing
 
@@ -18,20 +18,38 @@ Keep [system environment variables](https://vercel.com/docs/environment-variable
 | --- | --- |
 | `DATABASE_URL` | Required. A pooled Postgres connection URI with TLS. Confirm the integration uses this exact variable name. |
 | `PRELUDE_PASSWORD` | Required. Your random workspace password. The fixed username is `prelude`. |
-| `HINDSIGHT_API_KEY` | Required to demonstrate real retain, recall and reflect. |
-| `GROQ_API_KEY` | Enables AI extraction and writing. Without this key the app can still recall memories and write a rules-based outline. |
+| `HINDSIGHT_API_KEY` | Enables retain, recall and reflect for the private workspace. |
+| `GROQ_API_KEY` | Enables private extraction and writing. |
+| `GUEST_HINDSIGHT_API_KEY` | Separate Hindsight Cloud secret for publishing and retrieving the fictional review. |
+| `GUEST_GROQ_API_KEY` | Separate Groq secret for the two public agendas. Without it the guest page uses a rules-based outline. |
 | `PRELUDE_SEED` | Defaults to `1`. Inserts synthetic contacts and meetings only in an empty workspace. Use `0` before first access for a blank workspace. |
 | `PRELUDE_TIMEZONE` | Defaults to `Asia/Kolkata`. Use an IANA timezone corresponding to your browser for due dates and confirmation. |
 | `PRELUDE_HOST` | Optional extra domain name, such as `meetings.example.org`. Omit the protocol, path, port and wildcard. |
 | `HINDSIGHT_URL`, `GROQ_MODEL` | Optional overrides. Defaults are `https://api.hindsight.ai` and `openai/gpt-oss-120b`. |
 
-If you attach storage after the initial import, check the variables and redeploy. There is no separate migration command. The first authenticated database request creates the tables and example bank identifiers. This is a fresh workspace. Desktop SQLite history and Hindsight bank identifiers do not transfer automatically.
+Mark keys and the password as sensitive server variables. Redeploy after configuration changes. The first database request creates any missing tables. Desktop SQLite history and Hindsight bank identifiers do not transfer automatically.
+
+## Publish the fictional guest example
+
+The hosted landing page redirects to `/demo`. Until the operator publishes, the page labels its sample notes and makes no provider calls. Publishing retains only three fictional meetings in a new Hindsight bank, independent of the private seed setting and workspace records. The server uses only the two guest keys for this path. The guest Hindsight endpoint is fixed to Hindsight Cloud.
+
+After deployment, replace the example origin below with your own trusted HTTPS origin. Run this once as the operator. Curl prompts for the password. On Windows use `curl.exe`.
+
+```sh
+curl --fail --user prelude --request POST --header "Origin: https://your-project.vercel.app" https://your-project.vercel.app/api/v1/guest/publish
+```
+
+Expect `retained` to be 3, then 0 on repeat. For desktop testing, set the guest variables in the ignored `.env`, restart and run `curl -X POST http://127.0.0.1:4310/api/v1/guest/publish` on loopback. This also uses provider quota. The local workspace has no password.
+
+Open the site signed out and run [the guest checks](verification.md#public-guest-checks). Check **Why did the pilot change?** once before sharing the link. The server reuses recall for five minutes, reflection for fifteen minutes and the paired Groq agendas for one hour. If a refresh fails, the page marks the prior result or uses an explicit sample or local outline. Unverified reflections stay hidden. Wait two minutes before retrying a failed first call.
+
+For rotation, use new keys in the same provider accounts to retain access to the guest bank. Redeploy, check a fresh retrieval after the cache expires, then revoke the previous keys. Removing both guest keys and redeploying leaves the sample page available without provider calls. The operator's private keys and records are independent.
 
 ## Verify the deployment
 
-1. Open the production URL in a private window. Confirm the browser asks for credentials. Sign in as `prelude`. The app serves one workspace. Do not use the deployment for separate customers.
+1. Open the production URL in a private window. Expect the guest review without a sign-in prompt. Visit `/workspace` to see the password prompt and sign in as `prelude`.
 2. Open `/api/v1/health` in that window. Expect `ok` and `hosted` to be true. Provider flags only tell you that keys are present.
-3. Visit `/?meeting=review`. Choose **Settings → Connected · Hindsight**. In **History** use **Sync notes → Confirm sync** for Mira. Regenerate once indexing completes. Seeding alone makes no Hindsight writes.
+3. Visit `/workspace?meeting=review`. Choose **Settings → Connected · Hindsight**. In **History** use **Sync notes → Confirm sync** for Mira. Regenerate once indexing completes. Seeding alone makes no Hindsight writes.
 4. Open **Compare**. Memory off has zero sources. A fresh connected run should retrieve three meetings and two commitments. Open **Inspect recall**, inspect the wording behind the 20-store decision and ask why scope changed.
 5. Check off **Send revised data terms**. Reload. Confirm the checklist remains open. Reopen the terms in **Follow-ups → Completed** before a second demonstration. See the [full replay](verification.md#connected-replay) for confirming new notes.
 

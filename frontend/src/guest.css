@@ -1,0 +1,175 @@
+.guest main {
+  max-width: 1260px;
+}
+.guest .toolbar {
+  gap: 18px;
+}
+.guest .brand {
+  padding: 0;
+  font-size: 26px;
+}
+.guest .brand img {
+  width: 34px;
+}
+.guest .tools {
+  gap: 12px;
+}
+.guest a.btn {
+  text-decoration: none;
+}
+.guestTag {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.guest .masthead {
+  min-height: 222px;
+  padding: 36px 0 19px;
+}
+.guest .attendee {
+  margin: 20px 0 12px;
+}
+.guest .attendee:hover {
+  background: none;
+}
+.guest .paper {
+  max-width: 500px;
+  width: 44%;
+}
+.guestControls,
+.guestStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guestControls {
+  gap: 25px;
+  justify-content: space-between;
+}
+.guestStatus {
+  color: #235e4b;
+}
+.guestWriter {
+  display: block;
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.guest .insight > .link {
+  margin-top: 20px;
+}
+.guest .insight > .guestAsk {
+  display: flex;
+  margin-top: 20px;
+}
+.guest .insight .guestCount {
+  margin-left: auto;
+  background: var(--peach);
+  color: #9e3518;
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 3px 9px;
+}
+.guestHistory {
+  max-width: 830px;
+  margin-top: 36px;
+}
+.guestHistory p {
+  margin: 12px 0 22px;
+  color: var(--muted);
+}
+.guestNotes,
+.guestAnswer {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.guestFoot {
+  margin: 36px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 80ch;
+}
+@media (max-width: 860px) {
+  .guest .tabbar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .guest .masthead {
+    min-height: 0;
+    padding: 28px 0 24px;
+  }
+  .guest .titleLine h1 {
+    max-width: 70%;
+  }
+  .guest .paper {
+    width: 42%;
+  }
+  .guest .tools .btn span {
+    display: none;
+  }
+  .guest .tools .btn {
+    width: 40px;
+    padding: 0;
+  }
+  .guestControls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .guestControls small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 725px) {
+  .guest .toolbar,
+  .guest .tools {
+    gap: 8px;
+  }
+  .guest .brand {
+    font-size: 21px;
+    gap: 5px;
+  }
+  .guest .brand img {
+    width: 28px;
+  }
+  .guestTag {
+    padding-left: 8px;
+    font-size: 12px;
+  }
+  .guest .insight > .link,
+  .guest .insight > .guestAsk {
+    margin-top: 0;
+  }
+  .guest .insight > .guestAsk {
+    order: -1;
+  }
+  .guest .insight > .changes {
+    order: -1;
+  }
+  .guest .masthead > .explain {
+    font-size: 13px;
+  }
+  .guest .tabbar {
+    gap: 6px;
+  }
+  .guest .guestStatus {
+    gap: 5px;
+  }
+  .guest .attendee {
+    margin: 14px 0 10px;
+  }
+}
+@media (max-width: 405px) {
+  .guestControls {
+    justify-content: flex-start;
+  }
+  .guestControls .switch {
+    margin-left: auto;
+  }
+  .guestControls small {
+    max-width: 48%;
+  }
+}
