@@ -30,7 +30,19 @@ Set `PRELUDE_TEST_DATABASE_URL` only to a new disposable PostgreSQL database on 
 
 The deployment candidate passed a local Vercel production build and a Linux Python 3.12 check of its packaged FastAPI entry point, frontend assets, sign-in challenge and unavailable-database response. A separate Chrome run over local HTTPS with PostgreSQL verified sign-in, comparison, completion, reload, the hosted storage notice and phone layout. This run used rules-based rehearsal. No hosted URL or production credentials were involved.
 
-After your deployment, repeat the [Vercel checks](vercel.md#verify-the-deployment). Then run the connected replay below. The screenshots are from a connected desktop run with fictional notes.
+## Production verification
+
+On 19 December 2026 the [private Vercel deployment](https://prelude-meeting-prep.vercel.app/?meeting=review) ran [release 7091b39](https://github.com/saitejabasika/meetup/commit/7091b39f090b0d6565e6c8f6972dce20d4541d87) with a dedicated Neon database. The root page and workspace API both returned 401 before login. After login the database supplied three fictional contacts and nine meetings.
+
+| Connected check | Observed |
+| --- | --- |
+| Retain | Hindsight acknowledged three approved Mira meetings |
+| Compare with Groq | Memory off gave 0 sources and 0 tasks. Memory on returned 3 sources and 2 open tasks |
+| Inspect | The pilot scope source showed the original replacement of 50 stores with 20 |
+| Reflect | The scope explanation included two supporting meetings |
+| Chrome | Desktop and phone widths passed with no console errors. Both original tasks were left open for judging |
+
+The persistent completion and rollback cases used an isolated PostgreSQL workspace. On a new deployment, repeat the [Vercel checks](vercel.md#verify-the-deployment). For screenshots from the connected desktop run see [the retrieved meetings](screenshots/02-evidence.png) and [the next brief](screenshots/06-next-meeting.png).
 
 ## Connected replay
 

@@ -6,7 +6,9 @@ Northstar first proposed 50 stores. Training could support only 20. Mira is wait
 
 React and FastAPI share one URL. SQLite stores the desktop workspace. A private Vercel deployment uses PostgreSQL. Hindsight retrieves prior interactions by contact and Groq can extract reviewable facts and draft the agenda. All examples are fictional.
 
-[Run locally](#run-locally) · [Deploy to Vercel](docs/vercel.md) · [Demo walkthrough](docs/verification.md) · [Memory design](docs/architecture.md)
+[Private live demo](https://prelude-meeting-prep.vercel.app/?meeting=review) · [Run locally](#run-locally) · [Deploy to Vercel](docs/vercel.md) · [Demo walkthrough](docs/verification.md) · [Memory design](docs/architecture.md)
+
+The live demo requires the operator's password. For an independent review, run the fictional examples locally without credentials. Connect your own Hindsight account for real recall.
 
 ![The same rollout review with zero past meetings on the left and three Hindsight sources plus two commitments on the right](docs/screenshots/03-compare.png)
 

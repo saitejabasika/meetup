@@ -2,9 +2,9 @@
 
 Single-user meeting preparation for recurring reviews. The delivery check is a live, source-backed comparison after a missed commitment, followed by a new brief after completion.
 
-## Deployment candidate
+## Private deployment
 
-The Vercel build serves React and FastAPI together. A password protects one workspace, Postgres preserves commitments across instances and the desktop launcher still uses SQLite. The hosted path has been tested locally over HTTPS with a disposable database. See [Vercel setup](docs/vercel.md) and [verification boundaries](docs/verification.md). The hosted tests use synthetic records and simulated provider responses. The earlier connected checks below used real services.
+The Vercel build serves React and FastAPI together. A password protects one workspace, Postgres preserves commitments across instances and the desktop launcher still uses SQLite. Local checks passed with a disposable Postgres database. A separate [production check](docs/verification.md#production-verification) verified Hindsight and Groq with synthetic meetings. See [Vercel setup and recovery](docs/vercel.md).
 
 ## Desktop milestones
 
