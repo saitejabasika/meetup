@@ -4,7 +4,15 @@
 
 Northstar first proposed 50 stores. Training could support only 20. Mira is waiting for revised data terms, and you promised them two days ago. Open the rollout review to see what changed, inspect the evidence and decide how to start the call.
 
-Prelude runs on one computer. React and FastAPI share one loopback URL. SQLite holds original notes and task status. Hindsight retrieves prior interactions by contact. Groq extracts reviewable facts and drafts the agenda. All examples are fictional.
+React and FastAPI share one URL. SQLite stores the desktop workspace. A private Vercel deployment uses PostgreSQL. Hindsight retrieves prior interactions by contact and Groq can extract reviewable facts and draft the agenda. All examples are fictional.
+
+[Run locally](#run-locally) · [Deploy to Vercel](docs/vercel.md) · [Demo walkthrough](docs/verification.md) · [Memory design](docs/architecture.md)
+
+![The same rollout review with zero past meetings on the left and three Hindsight sources plus two commitments on the right](docs/screenshots/03-compare.png)
+
+## Deploy to Vercel
+
+Import the **repository root** with the FastAPI preset. Use a dedicated pooled Postgres `DATABASE_URL` and a random `PRELUDE_PASSWORD` of 24–128 printable ASCII characters. Sign in as `prelude`. Add `HINDSIGHT_API_KEY` for connected memory and `GROQ_API_KEY` for AI writing. Follow [the deployment guide](docs/vercel.md) for settings, first sync, troubleshooting and rollback. A hosted workspace is for one trusted operator.
 
 ## Run locally
 
@@ -41,9 +49,9 @@ Open [Northstar rollout review](http://127.0.0.1:4310/?meeting=review). Stop the
 
 ## Data boundaries
 
-This is a single-user application. Keep it bound to `127.0.0.1`. There is no public login or multi-user access control. Treat both the local SQLite file and the cloud account as private.
+Keep the desktop launcher on `127.0.0.1`. It has no login. Hosted access uses one password over HTTPS. Anyone with access to the workspace can read and change all meeting records and use the configured services. Use synthetic material for demonstrations. Keep the database, credentials and cloud accounts private.
 
-Original notes stay in SQLite unless you select analysis with Groq. Hindsight receives the title, contact name, date, summary, approved decisions, questions, preferences and promises. Approved text can itself contain sensitive excerpts. Connected preparation sends meeting details and eligible context to Groq when configured. The memory inspector sends the question to Hindsight. **Forget this memory** requests removal of the retained document and excludes the meeting and its tasks from later briefs. It preserves the original local historical record.
+The workspace database stores originals. Selecting analysis sends notes to Groq. Hindsight receives the title, contact name, date, summary, approved decisions, questions, preferences and promises. Approved text can itself contain sensitive excerpts. Connected preparation sends meeting details and eligible context to Groq when configured. The memory inspector sends the question to Hindsight. **Forget this memory** requests removal of the retained document and excludes the meeting and its tasks from later briefs. It preserves the original historical record.
 
 The default workspace is `data/prelude.sqlite`. For a separate empty workspace set `PRELUDE_DB=data/private.sqlite` and `PRELUDE_SEED=0` before starting it. A new database generates new bank identifiers. Keep the original database if you need to access its cloud documents later. Never commit .env files, real meeting notes or local databases.
 
@@ -64,7 +72,7 @@ For UI development keep the API running and run `npm run dev --prefix frontend` 
 ## Project notes
 
 - [Plan, scope and module ownership](docs/plan.md)
-- [How Hindsight, Groq and SQLite interact](docs/architecture.md)
+- [How Hindsight, Groq and the workspace database interact](docs/architecture.md)
 - [Local verification and live walkthrough](docs/verification.md)
 - [Implementation log](PROJECT_STATUS.md)
 - [Example update for the next meeting](examples/northstar-update.txt)

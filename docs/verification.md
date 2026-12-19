@@ -17,12 +17,20 @@ If Chrome is unavailable, run `npx playwright install chromium` inside frontend,
 
 | Check | Observed locally |
 | --- | --- |
-| Backend | 44 pytest cases passed. API behavior, confirmation, duplicates, scope, retry, deletion, comparison, provider errors, style persistence, calendar parsing and practice cards |
+| Backend | 53 tests run without Postgres. One additional integration test passed on temporary PostgreSQL 17. The cases cover API behavior, confirmation, duplicates, scope, retry, deletion, comparison, provider errors, style persistence, calendar parsing, practice, hosted settings and access |
 | Frontend | 16 Playwright tests passed with installed Chrome. Compare, inspect, update, reopen, notes, calendar import, practice, edit, draft recap, next meeting, exclusion, copy payload, print, navigation, filters, older promises, custom meeting consent and explicit offline recovery |
 | Viewports | 320, 390, 768, 1024 and 1440 CSS pixels, including note review and horizontal overflow checks |
 | Build | Local Vite production build and Ruff checks passed. An extracted source archive installed in a path containing spaces and served the workspace without keys |
 
 The API suite uses an isolated database for every test and disables outgoing provider requests. Provider contract tests use synthetic HTTP responses. Playwright uses a separate temporary database with blank service keys and rejects unexpected requests from the page. Clipboard writes use a test double to leave the computer clipboard alone. Printing produces an in-memory PDF. The test dependencies include Starlette's preferred TestClient transport.
+
+## Hosted checks
+
+Set `PRELUDE_TEST_DATABASE_URL` only to a new disposable PostgreSQL database on loopback. Install the dev dependencies above and rerun pytest. The extra case requires a database without a `prelude` schema. It creates fictional records and leaves them in that test database. It refuses an existing schema and checks initialization, locking, memory comparison, transaction rollback, task completion, forgetting and persistence after another initialization. Omit the variable for the usual 53 tests.
+
+The deployment candidate passed a local Vercel production build and a Linux Python 3.12 check of its packaged FastAPI entry point, frontend assets, sign-in challenge and unavailable-database response. A separate Chrome run over local HTTPS with PostgreSQL verified sign-in, comparison, completion, reload, the hosted storage notice and phone layout. This run used rules-based rehearsal. No hosted URL or production credentials were involved.
+
+After your deployment, repeat the [Vercel checks](vercel.md#verify-the-deployment). Then run the connected replay below. The screenshots are from a connected desktop run with fictional notes.
 
 ## Connected replay
 

@@ -1,6 +1,12 @@
 # Prelude build log
 
-Local single-user application for the partner review workflow. The delivery check is a live, source-backed comparison after a missed commitment, followed by a new brief after completion.
+Single-user meeting preparation for recurring reviews. The delivery check is a live, source-backed comparison after a missed commitment, followed by a new brief after completion.
+
+## Deployment candidate
+
+The Vercel build serves React and FastAPI together. A password protects one workspace, Postgres preserves commitments across instances and the desktop launcher still uses SQLite. The hosted path has been tested locally over HTTPS with a disposable database. See [Vercel setup](docs/vercel.md) and [verification boundaries](docs/verification.md). The hosted tests use synthetic records and simulated provider responses. The earlier connected checks below used real services.
+
+## Desktop milestones
 
 - Foundation. Independent Git repository with SQLite runtime storage and separate provider configuration. No service credentials, personal transcripts or built assets belong in Git.
 - Meeting intake. Seeded nine fictional meetings. A live Groq check returned both commitments, owners, exact quotes and due dates from the legal review. UI verification follows integration.

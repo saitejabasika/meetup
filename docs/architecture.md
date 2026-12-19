@@ -3,16 +3,18 @@
 ## Data flow
 
 ```text
-Browser on 127.0.0.1
+Browser on loopback or private HTTPS
   Add notes  -> analyze -> Groq extraction or local parser -> editable fields
-  Confirm    -> validate evidence -> SQLite transaction -> optional Hindsight retain
-  Brief      -> Hindsight recall -> eligible document IDs -> current tasks in SQLite
+  Confirm    -> validate evidence -> database transaction -> optional Hindsight retain
+  Brief      -> Hindsight recall -> eligible document IDs -> current tasks in the database
              -> Groq agenda or local outline -> brief with source links
   Inspector  -> recall or reflect -> check sources -> advisory answer
-  Follow-ups -> SQLite status change -> regenerated brief
+  Follow-ups -> task status change -> regenerated brief
 ```
 
-All HTTP calls from the React app go to the local FastAPI process. Python reads provider configuration from the environment or the ignored local .env file. Service credentials stay on the server. The browser receives the local workspace including original notes. This is suitable for one trusted operator on one machine.
+All HTTP calls from React go to FastAPI on the same origin. Python reads provider configuration from the environment or an ignored desktop .env file. The browser receives the whole workspace including original notes. Provider credentials stay on the server. The app supports one trusted operator.
+
+On Vercel, [runtime.py](../backend/runtime.py) selects exact allowed hosts and a shared password. [postgres.py](../backend/postgres.py) opens short transactions with a transaction-local schema path. The first authenticated database operation on each cold instance takes a Postgres advisory lock for idempotent setup. A separate transaction lock serializes memory delivery and removal across workers. The pending record commits before the external call. The desktop version uses one process and a Python lock. See [hosting constraints](vercel.md).
 
 ## What the services do
 
@@ -20,7 +22,7 @@ All HTTP calls from the React app go to the local FastAPI process. Python reads 
 
 **Groq** is the structured extraction and writing step. The default model is `openai/gpt-oss-120b`. Analyze returns candidate fields and never persists a draft. The server checks the original text for literal supporting quotes on decisions, preferences and promises, both after extraction and on confirmation. This proves the quote exists. The human still has to check its interpretation, the owner, due date, summary and open questions.
 
-**SQLite** is authoritative for originals, approved fields, whether a document is eligible, and current task state. The original promise is historically valid even after someone completes it. Every brief reads the current tasks associated with selected documents and sorts pending tasks by deadline. The inspector reports historical memory. It can mention a promise that has since been completed.
+**SQLite on desktop or Postgres on Vercel** holds originals, approved fields, document eligibility and current task state. The original promise is historically valid even after someone completes it. Every brief reads the current tasks associated with selected documents and sorts pending tasks by deadline. The inspector reports historical memory. It can mention a promise that has since been completed.
 
 ## Retrieval policy
 
@@ -40,10 +42,10 @@ Format learning uses a rolling count over the last five selections, with the mos
 
 ## Retry, exclusion and failure modes
 
-- Confirming a meeting and closing earlier tasks is one SQLite transaction. A stale or cross-contact completion rolls the transaction back. Confirmed originals cannot be edited in place.
+- Confirming a meeting and closing earlier tasks is one database transaction. A stale or cross-contact completion rolls the transaction back. Confirmed originals cannot be edited in place.
 - Before a retention call, the app marks the record pending and records that a remote copy may exist. A timeout preserves the local record. Retry through History with the same document ID. A batch handles at most ten records per click.
 - Forget requests deletion of any potential cloud document first. An unavailable provider leaves the item eligible for retry. A successful removal or an already missing cloud document excludes the local meeting from memory and hides associated tasks. The original notes remain in local history. This feature does not promise complete data erasure.
-- Provider failure during extraction produces an editable manual draft. An agenda failure can show a labeled local outline. Hindsight errors surface with a retry action. For offline preparation choose Local rehearsal. Use one API worker because sync and exclusion share a process lock.
+- Provider failure during extraction produces an editable manual draft. An agenda failure can show a labeled rules-based outline. Hindsight errors surface with a retry action. Local rehearsal avoids provider calls when preparing a brief. A hosted rehearsal still uses the hosted database.
 - The display name is browser-local. Processing mode lasts for the tab. A new session defaults to connected mode when configured. Memory off controls briefing and sync, while the Groq analysis checkbox controls note analysis independently.
 
 ## Practice
